@@ -656,7 +656,8 @@ function renderFood(){
  const m=meals().find(x=>x.k===fpk.meal);
  openM(`<h3>Adicionar em ${esc(m?m.n:'')}</h3><input data-fq="1" placeholder="Buscar alimento (ex.: arroz cozido, frango, banana)" value="${esc(fpk.q)}" autofocus>
  <div id="fL">${foodRows()}</div>
- <div class="row" style="margin-top:12px"><button data-a="fNew">+ Cadastrar alimento (rótulo)</button><button data-a="closeM">Fechar</button></div>`);
+ <div class="row" style="margin-top:12px"><button data-a="fNew">+ Cadastrar alimento (rótulo)</button><button data-a="closeM">Fechar</button></div>
+ <p class="mut" style="font-size:14px">Não achou? Consulte a <a href="https://www.tbca.net.br/base-dados/composicao_alimentos.php" target="_blank" rel="noopener" style="color:var(--acc)">TBCA (USP)</a>, que tem mais de 5.700 alimentos e preparações, e cadastre o alimento aqui com os valores por 100 g.</p>`);
 }
 function qtyView(f,item){
  const ports=[{n:'gramas',g:1},...(f.portions||[])];
@@ -673,7 +674,7 @@ function qGrams(){const n=num($('#qN').value),o=$('#qU').selectedOptions[0];retu
 function qCalc(){const o=$('#qOut');if(!o)return;const f=foodById(fpk.food);if(!f)return;const {g}=qGrams(),m=macro(f,g);o.innerHTML=`<div><span class="num">${fmtN(m.kcal)}</span><small>kcal (${fmtN1(g)} g)</small></div><div><span class="num">${fmtN1(m.p)}</span><small>proteína g</small></div><div><span class="num">${fmtN1(m.c)} / ${fmtN1(m.f)}</span><small>carbo / gordura g</small></div>`}
 function mkItem(f,q,meal,id){const m=macro(f,q.g);return {id:id||uid(),meal,food:f.id,name:f.name,g:+q.g.toFixed(1),pn:q.pn,pq:q.pq,qtxt:q.pn==='gramas'?'':`${fmtN1(q.pq)} × ${q.pn} (${fmtN1(q.g)} g)`,kcal:+m.kcal.toFixed(1),p:+m.p.toFixed(1),c:+m.c.toFixed(1),f:+m.f.toFixed(1)}}
 function foodForm(f){
- openM(`<h3>${f?'Editar alimento':'Cadastrar alimento'}</h3><p class="mut" style="margin-top:-6px">Copie os valores da tabela nutricional do rótulo.</p><form id="fF" data-id="${esc(f?f.id:'')}">
+ openM(`<h3>${f?'Editar alimento':'Cadastrar alimento'}</h3><p class="mut" style="margin-top:-6px">Copie os valores do rótulo, ou da <a href="https://www.tbca.net.br/base-dados/composicao_alimentos.php" target="_blank" rel="noopener" style="color:var(--acc)">TBCA</a> (use porção 100 g).</p><form id="fF" data-id="${esc(f?f.id:'')}">
  <label for="fN">Nome</label><input id="fN" required value="${esc(f?f.name:fpk.q||'')}" placeholder="Ex.: Whey protein baunilha">
  <label for="fG">Porção do rótulo (g ou ml)</label><input id="fG" inputmode="decimal" value="${f?100:''}" placeholder="Ex.: 30" required>
  <div class="row"><div><label for="fK">Calorias (kcal)</label><input id="fK" inputmode="decimal" required value="${f?esc(f.kcal):''}"></div><div><label for="fP">Proteína (g)</label><input id="fP" inputmode="decimal" value="${f?esc(f.p):''}"></div></div>
