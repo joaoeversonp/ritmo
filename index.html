@@ -239,8 +239,13 @@ function bellWav(delay){const sr=12000,len=Math.floor(sr*(Math.max(0,delay)+1.7)
  const st=Math.floor(Math.max(0,delay)*sr);b.fill(128,44,44+st);
  for(let i=st;i<len;i++){const t=(i-st)/sr;let x=0;for(const [f,d] of [[1568,0],[2093,.16]]){const u=t-d;if(u>=0)x+=Math.exp(-u*3.2)*(Math.sin(2*Math.PI*f*u)*.55+Math.sin(2*Math.PI*f*2.76*u)*.12*Math.exp(-u*8))*Math.min(1,u*400)}b[44+i]=Math.max(0,Math.min(255,Math.round(128+x*110)))}
  return b}
-function armBell(sec){try{bell.pause();if(!soundOn)return;if(bellUrl)URL.revokeObjectURL(bellUrl);bellUrl=URL.createObjectURL(new Blob([bellWav(sec)],{type:'audio/wav'}));bell.src=bellUrl;bell.currentTime=0;const pr=bell.play();if(pr&&pr.catch)pr.catch(e=>console.warn('som bloqueado',e))}catch(e){console.warn(e)}}
-function stopBell(){try{bell.pause()}catch(e){}}
+function armBellEl(sec){try{bell.pause();if(!soundOn)return;if(bellUrl)URL.revokeObjectURL(bellUrl);bellUrl=URL.createObjectURL(new Blob([bellWav(sec)],{type:'audio/wav'}));bell.src=bellUrl;bell.currentTime=0;const pr=bell.play();if(pr&&pr.catch)pr.catch(e=>console.warn('som bloqueado',e))}catch(e){console.warn(e)}}
+/* sino via Web Audio: mistura com Spotify e outras músicas em vez de disputar o áudio; agendado no toque do ✓ */
+let actx=null,bellBuf=null,bellSrc=null;
+function bellSamples(sr){const len=Math.floor(sr*1.7),a=new Float32Array(len);for(let i=0;i<len;i++){const t=i/sr;let x=0;for(const [f,d] of [[1568,0],[2093,.16]]){const u=t-d;if(u>=0)x+=Math.exp(-u*3.2)*(Math.sin(2*Math.PI*f*u)*.55+Math.sin(2*Math.PI*f*2.76*u)*.12*Math.exp(-u*8))*Math.min(1,u*400)}a[i]=x*.9}return a}
+function audioReady(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return false;if(!actx){actx=new C();const sr=22050,sm=bellSamples(sr);bellBuf=actx.createBuffer(1,sm.length,sr);bellBuf.getChannelData(0).set(sm)}if(actx.state!=='running')actx.resume();return true}catch(e){console.warn(e);actx=null;return false}}
+function armBell(sec){stopBell();if(!soundOn)return;if(audioReady()){try{bellSrc=actx.createBufferSource();bellSrc.buffer=bellBuf;const g=actx.createGain();g.gain.value=1;bellSrc.connect(g).connect(actx.destination);bellSrc.start(actx.currentTime+Math.max(0,sec))}catch(e){console.warn(e)}return}armBellEl(sec)}
+function stopBell(){try{if(bellSrc){bellSrc.stop();bellSrc.disconnect()}}catch(e){}bellSrc=null;try{bell.pause()}catch(e){}}
 
 let soundOn=true;try{soundOn=localStorage.getItem('ritmo-som')!=='0'}catch(e){}
 
@@ -344,7 +349,7 @@ function vWorkout(w){
 }
 const saveWk=()=>{if(S.state.workout)put('state',S.state.workout)};
 let rest=null;stopBell();
-function startRest(sec){rest={end:Date.now()+sec*1000};armBell(sec);tick()}
+function startRest(sec){rest={end:Date.now()+sec*1000};armBell(sec);wakeOn();tick()}
 function finishWk(){
  const w=S.state.workout,n=wkSets(w);
  if(!n){ask('Nenhuma série foi marcada como feita. Descartar este treino?','Descartar').then(ok=>{if(ok){del('state','workout');rest=null;stopBell();render()}});return}
@@ -862,7 +867,7 @@ document.addEventListener('click',async e=>{
  }
 });
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.state.run&&S.state.run.seg)wakeOn()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&actx&&actx.state!=='running'){try{actx.resume()}catch(e){}}if(!document.hidden&&S.state.run&&S.state.run.seg)wakeOn()});
 
 loadLocal();
 /* recupera treinos que ficaram pendentes na versão anterior */
