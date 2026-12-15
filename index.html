@@ -243,11 +243,13 @@ function armBellEl(sec){try{bell.pause();if(!soundOn)return;if(bellUrl)URL.revok
 /* sino via Web Audio: mistura com Spotify e outras músicas em vez de disputar o áudio; agendado no toque do ✓ */
 let actx=null,bellBuf=null,bellSrc=null;
 function bellSamples(sr){const len=Math.floor(sr*1.7),a=new Float32Array(len);for(let i=0;i<len;i++){const t=i/sr;let x=0;for(const [f,d] of [[1568,0],[2093,.16]]){const u=t-d;if(u>=0)x+=Math.exp(-u*3.2)*(Math.sin(2*Math.PI*f*u)*.55+Math.sin(2*Math.PI*f*2.76*u)*.12*Math.exp(-u*8))*Math.min(1,u*400)}a[i]=x*.9}return a}
-function audioReady(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return false;if(!actx){actx=new C();const sr=22050,sm=bellSamples(sr);bellBuf=actx.createBuffer(1,sm.length,sr);bellBuf.getChannelData(0).set(sm)}if(actx.state!=='running')actx.resume();return true}catch(e){console.warn(e);actx=null;return false}}
+function audioReady(){setSession();try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return false;if(!actx){actx=new C();const sr=22050,sm=bellSamples(sr);bellBuf=actx.createBuffer(1,sm.length,sr);bellBuf.getChannelData(0).set(sm)}if(actx.state!=='running')actx.resume();return true}catch(e){console.warn(e);actx=null;return false}}
 function armBell(sec){stopBell();if(!soundOn)return;if(audioReady()){try{bellSrc=actx.createBufferSource();bellSrc.buffer=bellBuf;const g=actx.createGain();g.gain.value=1;bellSrc.connect(g).connect(actx.destination);bellSrc.start(actx.currentTime+Math.max(0,sec))}catch(e){console.warn(e)}return}armBellEl(sec)}
 function stopBell(){try{if(bellSrc){bellSrc.stop();bellSrc.disconnect()}}catch(e){}bellSrc=null;try{bell.pause()}catch(e){}}
 
 let soundOn=true;try{soundOn=localStorage.getItem('ritmo-som')!=='0'}catch(e){}
+let silentOn=false;try{silentOn=localStorage.getItem('ritmo-silencio')==='1'}catch(e){}
+function setSession(){try{if(navigator.audioSession)navigator.audioSession.type=silentOn?'playback':'ambient'}catch(e){}}
 
 /* ---------- armazenamento ---------- */
 const COLS=['ex','folders','routines','workouts','runs','state','foods','days','body','prefs','mealsT'];
@@ -330,7 +332,8 @@ function vTreino(){
  ${gs.map(g=>`<details class="folder" open><summary>${FOLDER}<span>${esc(g.f.name)}</span><span class="cnt">${g.rs.length} rotina${g.rs.length==1?'':'s'}</span><span class="mv"><button class="ghost" data-a="mvF" data-id="${esc(g.f.id)}" data-d="-1" aria-label="Subir pasta">↑</button><button class="ghost" data-a="mvF" data-id="${esc(g.f.id)}" data-d="1" aria-label="Descer pasta">↓</button></span></summary>
   ${g.rs.map(card).join('')||'<p class="mut" style="margin:4px 0 10px">Pasta vazia.</p>'}
   <div class="row"><button class="ghost" data-a="newRt" data-f="${esc(g.f.id)}">+ Rotina aqui</button><button class="ghost" data-a="renFolder" data-id="${esc(g.f.id)}">Renomear</button><button class="ghost" data-a="delFolder" data-id="${esc(g.f.id)}">Excluir pasta</button></div></details>`).join('')}
- ${loose.length?`<details class="folder" open><summary>${FOLDER}<span>Sem pasta</span><span class="cnt">${loose.length}</span></summary>${loose.map(card).join('')}</details>`:''}`;
+ ${loose.length?`<details class="folder" open><summary>${FOLDER}<span>Sem pasta</span><span class="cnt">${loose.length}</span></summary>${loose.map(card).join('')}</details>`:''}
+ <div class="bar"><h2>Som do descanso</h2></div><label class="switch" style="margin-top:14px"><input type="checkbox" id="silT"${silentOn?' checked':''}> Tocar o plim mesmo no silencioso (iPhone)</label><p class="mut" style="font-size:13px;margin:0 0 10px 32px">Com isso ligado, o iPhone trata o plim como mídia: ele toca com a chave no silencioso, mas pode pausar ou abaixar a música (Spotify) durante o descanso.</p>`;
 }
 function startWk(r){
  if(S.state.workout)return;
@@ -344,6 +347,7 @@ function vWorkout(w){
   <div class="set sh"><span class="n">Série</span><span style="text-align:center">Anterior</span><span style="text-align:center">kg</span><span style="text-align:center">Reps</span><span></span></div>
   ${e.sets.map((s,j)=>{const p=prevFor(pv,e.sets,j);return `<div class="set${s.done?' done':''}"><button class="n t${esc(s.type||'N')}" data-a="stype" data-i="${i}" data-j="${j}" aria-label="Tipo da série: ${TYPES[s.type||'N']}">${setLbl(e.sets,j)}${s.pr?'<span class="prb">PR</span>':''}</button><span class="prev">${p&&(p.kg||p.reps)?esc(p.kg||0)+' × '+esc(p.reps||0):'–'}</span><input inputmode="decimal" data-w="${i}.${j}.kg" value="${esc(s.kg)}" placeholder="${esc(p?p.kg:'')}" aria-label="kg"><input inputmode="numeric" data-w="${i}.${j}.reps" value="${esc(s.reps)}" placeholder="${esc(p?p.reps:'')}" aria-label="repetições"><button class="chk" data-a="chk" data-i="${i}" data-j="${j}" aria-label="Concluir série">✓</button></div>`}).join('')}
   <div class="row" style="margin-top:8px"><button data-a="addSet" data-i="${i}">+ Série</button><button data-a="addSet" data-i="${i}" data-t="W">+ Aquec.</button><button data-a="addSet" data-i="${i}" data-t="D">+ Drop</button><button data-a="rmSet" data-i="${i}" aria-label="Remover última série">−</button></div></article>`}).join('')}
+ ${`<label class="switch" style="margin-top:14px"><input type="checkbox" id="silT"${silentOn?' checked':''}> Tocar o plim mesmo no silencioso (iPhone)</label><p class="mut" style="font-size:13px;margin:0 0 10px 32px">Com isso ligado, o iPhone trata o plim como mídia: ele toca com a chave no silencioso, mas pode pausar ou abaixar a música (Spotify) durante o descanso.</p>`}
  ${w.entries.length?'<p class="mut" style="font-size:14px">Toque no número da série para trocar entre normal, aquecimento (A) e drop-set (D). Aquecimento não conta no volume.</p>':''}
  <button class="big" data-a="addEx">+ Adicionar exercício</button></div>`;
 }
@@ -790,7 +794,7 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
  else if(t.id==='cK'||t.id==='cT')paceCalc('cK','cT','cOut','cV');
  else if(t.id==='rK'||t.id==='rT')paceCalc('rK','rT','rOut','rV');
 });
-document.addEventListener('change',e=>{const t=e.target;if(t.dataset.e&&ed&&!t.dataset.e.includes('.'))ed[t.dataset.e]=t.value||null;if(t.id==='qU')qCalc();if(t.id==='evSel'){ev.id=t.value;render()}if(t.id==='bkF'&&t.files[0]){t.files[0].text().then(tx=>{let j;try{j=JSON.parse(tx)}catch(x){toast('Arquivo inválido');return}let n=0;['ex','folders','routines','workouts','runs','foods','days','body','prefs','mealsT'].forEach(c=>Object.values(j[c]||{}).forEach(o=>{if(o&&typeof o.id==='string'){put(c,clone(o));n++}}));toast(n+' itens importados');render()})}if(t.id==='gpsT'){gpsPref=t.checked;try{localStorage.setItem('ritmo-gps',t.checked?'1':'0')}catch(x){}}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.e&&ed&&!t.dataset.e.includes('.'))ed[t.dataset.e]=t.value||null;if(t.id==='qU')qCalc();if(t.id==='silT'){silentOn=t.checked;try{localStorage.setItem('ritmo-silencio',silentOn?'1':'0')}catch(x){}if(soundOn){armBell(rest?Math.max(0,(rest.end-Date.now())/1000):0)}}if(t.id==='evSel'){ev.id=t.value;render()}if(t.id==='bkF'&&t.files[0]){t.files[0].text().then(tx=>{let j;try{j=JSON.parse(tx)}catch(x){toast('Arquivo inválido');return}let n=0;['ex','folders','routines','workouts','runs','foods','days','body','prefs','mealsT'].forEach(c=>Object.values(j[c]||{}).forEach(o=>{if(o&&typeof o.id==='string'){put(c,clone(o));n++}}));toast(n+' itens importados');render()})}if(t.id==='gpsT'){gpsPref=t.checked;try{localStorage.setItem('ritmo-gps',t.checked?'1':'0')}catch(x){}}});
 document.addEventListener('focusout',()=>{if(dirty){dirty=0;setTimeout(soft,0)}});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;if(dietSubmit(f))return;
  if(f.id==='askF')askDone($('#askI').value.trim());
