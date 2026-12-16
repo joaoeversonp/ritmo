@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#151515">
@@ -11,8 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Ritmo">
 <title>Ritmo: treinos e corrida</title>
 <meta name="claude:search" content="App pessoal de academia e corrida. Registra treinos de musculação com séries, carga e repetições, organiza rotinas em pastas, marca séries de aquecimento e drop-set, toca um sino no fim do descanso e tem uma biblioteca de exercícios editável com descrição de cada um. Tem uma tela de evolução com gráficos por exercício, rotina e grupo muscular. Na corrida, um cronômetro com marcação de km calcula o pace por km. Tem backup dos dados, botão para apagar tudo e avisa recordes pessoais. Inclui dieta com a tabela TACO de alimentos brasileiros, tabelas de índice glicêmico e perfil de carboidratos da TBCA, metas de calorias e macros, água e peso corporal. Parecido com um diário de treino e um app de corrida, com fundo claro e destaque em vermelho-coral.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>@font-face{font-family:'Barlow Condensed';font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-600.woff2) format('woff2')}@font-face{font-family:'Barlow Condensed';font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-700.woff2) format('woff2')}@font-face{font-family:'Inter';font-weight:400 600;font-display:swap;src:url(fonts/inter-var.woff2) format('woff2')}</style>
 <style>
 :root{--bg:#fff;--ink:#141414;--mut:#62625f;--card:#f3f3f0;--line:#e2e2dd;--acc2:#fde8e4;--ok:#1d7a46}
 @supports (color:light-dark(#000,#fff)){:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111214);--ink:light-dark(#141414,#f1f1ef);--mut:light-dark(#62625f,#a3a39f);--card:light-dark(#f3f3f0,#1c1d20);--line:light-dark(#e2e2dd,#2c2d31);--acc:#e8412c;--acc2:light-dark(#fde8e4,#3a1b16);--hd:#151515;--ok:light-dark(#1d7a46,#4cc583)}}
